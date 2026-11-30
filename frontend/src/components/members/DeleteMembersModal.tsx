@@ -65,7 +65,11 @@ const DeleteMembersModal: FunctionComponent<DeleteMembersModalProps> = ({
       <DialogTrigger asChild disabled={disabled}>
         {trigger ?? defaultTrigger}
       </DialogTrigger>
-      <DialogContent>
+      {/* z-[300]: this modal is also opened from MemberDrawer (z-[200]).
+          At the default z-50 it renders hidden behind the drawer, and since
+          Radix disables pointer events outside the dialog, clicks on the
+          drawer fall through to the invisible "Delete" button. */}
+      <DialogContent className="z-[300]" overlayClassName="z-[300]">
         <DialogHeader>
           <DialogTitle>Delete members</DialogTitle>
           <DialogDescription className="space-y-2">
