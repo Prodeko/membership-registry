@@ -1,6 +1,6 @@
 services:
   membership-postgresd:
-    image: postgres:14
+    image: postgres:18
     environment:
       - POSTGRES_PASSWORD=secret
       - POSTGRES_DB=membership
