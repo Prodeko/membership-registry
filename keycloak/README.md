@@ -56,6 +56,10 @@ KC_AUTH_WEB_ORIGINS='["http://localhost"]' \
 python setup.py
 ```
 
+## Upgrading production to 26.8.2
+
+From 26.8.2 the Admin REST API returns 401 unless the token carries the built-in `kc-admin-api` scope. `setup.py` attaches it in dev; production needs it done by hand. The upgrade creates the scope, so right after deploying, in the `membership-registry` realm: Clients → `membership-registry-m2m` → Client scopes → Add client scope → `kc-admin-api` → Default. Until then the backend cannot manage users or roles. Do the same for any other client whose service account calls the Admin API.
+
 ## Environment variables
 
 - `KEYCLOAK_URL` — Keycloak base URL (default `http://localhost:8180`)
