@@ -30,11 +30,14 @@ pub struct JwtAccessPassAdapter {
 }
 
 impl JwtAccessPassAdapter {
+    #[allow(clippy::expect_used)]
     pub fn with_random_key() -> Self {
         let key: [u8; 32] = rand::rng().random();
         Self {
-            encoding: EncodingKey::from_secret(&key),
-            decoding: DecodingKey::from_secret(&key),
+            encoding: EncodingKey::from_secret(&key)
+                .expect("a random 32-byte key is a valid HMAC secret"),
+            decoding: DecodingKey::from_secret(&key)
+                .expect("a random 32-byte key is a valid HMAC secret"),
         }
     }
 }
