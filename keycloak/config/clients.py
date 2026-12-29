@@ -158,6 +158,25 @@ def _assign_service_account_roles(
         print("  Service account roles already assigned.")
 
 
+def _assign_admin_api_scope(
+    kc: KeycloakAdmin, client_id_str: str, client_uuid: str | None
+) -> None:
+    """Let the client's tokens call the Admin REST API.
+
+    Since 26.8.2 Keycloak rejects admin calls with 401 unless the token was
+    issued with the built-in `kc-admin-api` scope. Older versions don't have it.
+    """
+    scopes: list[dict[str, Any]] = kc.get("/client-scopes")
+    scope_id = next((s["id"] for s in scopes if s["name"] == "kc-admin-api"), None)
+    if not scope_id:
+        print("  No 'kc-admin-api' client scope (Keycloak < 26.8.2), skipping.")
+        return
+
+    # PUT is idempotent: re-attaching an already-default scope is a no-op.
+    kc.put(f"/clients/{client_uuid}/default-client-scopes/{scope_id}", {})
+    print(f"  Attached 'kc-admin-api' as a default scope on '{client_id_str}'.")
+
+
 def configure_m2m_client(kc: KeycloakAdmin) -> None:
     """Configure the M2M client (membership-registry-m2m)."""
     client_id_str = "membership-registry-m2m"
@@ -185,6 +204,7 @@ def configure_m2m_client(kc: KeycloakAdmin) -> None:
         print(f"  Created client '{client_id_str}'.")
 
     _assign_service_account_roles(kc, client_id_str, existing_id)
+    _assign_admin_api_scope(kc, client_id_str, existing_id)
 
 
 def configure_pter_client(kc: KeycloakAdmin) -> None:
