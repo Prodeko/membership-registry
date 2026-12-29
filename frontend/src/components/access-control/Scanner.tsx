@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import QrScanner from "qr-scanner";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -26,7 +27,7 @@ type Tone = "ok" | "warn" | "error";
 function describe(
   result: ScanResult,
   direction: AccessDirection,
-  t: (key: string, opts?: Record<string, string>) => string,
+  t: TFunction,
 ): { tone: Tone; text: string } {
   const o = result.outcome;
   switch (o.kind) {
